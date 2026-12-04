@@ -36,7 +36,7 @@ const $=id=>document.getElementById(id);
   clear.addEventListener('click',reset);
   input.addEventListener('change',async ()=>{
     const file=input.files?.[0];if(!file)return;
-    if(file.size>6*1024*1024){$('preview-status').textContent='File exceeds 6 MB. Ask Team A to provide a small, documented sample.';input.value='';return;}
+    if(file.size>6*1024*1024){$('preview-status').textContent='File exceeds 6 MB. Ask the data preprocessing team to provide a small, documented sample.';input.value='';return;}
     try{
       const text=await file.text();const lines=text.split(/\r?\n/).filter(s=>s.trim());
       if(!lines.length)throw Error('CSV has no records.');
