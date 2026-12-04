@@ -1,39 +1,132 @@
-# BlueTrace V17 — aligned site and presentation edition
+# Operating Systems — Final Project · Group 8
 
-## Instructor alignment
-Follows **seven required PDF report areas**, organized into **ten instructor-example navigation topics** across seven responsive HTML pages:
-1 Overview; 2 Research questions; 3 Dataset; 4 Methodology; 5 Results & figures; 6 Discussion; 7 What we learned; 8 Conclusion; 9 Reproduce; 10 References.
+## CPU and Memory Resource Analysis in Real Computing Systems
 
-## Key fixes after V12 review
-- Removed collapsed `<details>` so **all seven numbered figures display directly**, without any clicks.
-- Removed stale text claiming CPU/Memory handoffs were missing.
-- Added **Table 4** showing actual 300-second same-machine utilization-category transitions, with reproducible script and CSV. This addresses Topic 2 Task 4 transitions explicitly.
-- Reordered What we learned before Conclusion; Reproduce before References.
-- Added direct repo URL, documented reproduction caveats for team C/E source paths.
-- All images are original PNG files or source-derived images; embedded in HTML for mobile reliability.
+**Topic 2 | Alibaba Cluster Trace 2017**
 
-## Dataset and units
-- Alibaba Cluster Trace 2017; 187,963 records, 1,310 machines, 11.92 hours.
-- One CPU missing; all records retained. Valid CPU-memory pairs: 187,962.
-- Task 4 thresholds: Low <20%, Mid 20–<40%, High ≥40%. This differs from Task 3 mismatch cutoffs.
-- 185,982 same-machine 300-second adjacent valid pairs; 34,165 (18.37%) changed categories, 151,817 stable.
-- E's figure 7 uses hourly-mean values; Table 4 uses individual consecutive observations. Do not confuse their units.
+[Project website](https://doris0617-glitch.github.io/cindy.github.io/index.html) · [Source code](https://github.com/doris0617-glitch/cindy.github.io) · [Official dataset](https://github.com/alibaba/clusterdata/tree/master/cluster-trace-v2017)
 
-## Deployment
-Upload the **contents of this folder** to the existing GitHub repository root, including all root HTML pages, `assets/`, `analysis/`, `data/`, `requirements.txt`, `.nojekyll`. Do not upload the ZIP by itself.
+## 1. Project Overview
 
-## Quick reproduction
-```bash
-python -m pip install -r requirements.txt
-python analysis/member_e/compute_transitions.py --input data/cleaned_server_usage.csv --output analysis/member_e/transition_counts_300s.csv
-python analysis/member_d/scripts/analyze_memory.py --input data/cleaned_server_usage.csv --output analysis/member_d/analysis_data.json
+This project investigates CPU and memory utilization in a real computing cluster using Alibaba Cluster Trace 2017. We analyze resource usage across machines and over time, examine the relationship between CPU and memory demand, and identify resource imbalance. The findings are interpreted in the context of operating-system resource management and cluster scheduling, with attention to the limitations of utilization measurements.
+
+The online technical report covers the introduction, research questions, dataset, methodology, results, discussion, lessons learned, conclusion, reproducibility, and references.
+
+## 2. Research Questions
+
+- **RQ1 — CPU variability:** How does CPU use vary across machines and observation times?
+- **RQ2 — Resource coupling:** How are CPU and memory usage related, and when do they diverge?
+- **RQ3 — Resource imbalance:** Which machines or periods show unequal utilization, and what are the OS interpretation limits?
+
+## 3. Dataset
+
+| Item | Description |
+| --- | --- |
+| Source | Alibaba Cluster Trace 2017 |
+| Original file | `server_usage.csv` |
+| Records in the reported subset | 187,963 |
+| Machines | 1,310 |
+| Observation period | 11.92 hours |
+| Missing CPU values | 1 |
+| Valid CPU–memory pairs | 187,962 |
+| Utilization unit | Percent (%) |
+| Timestamp unit | Seconds |
+
+The original trace includes timestamps, machine identifiers, CPU, memory and disk utilization, and 1-, 5-, and 15-minute load averages. The team retained the record with missing CPU utilization in the cleaned dataset and excluded it from analyses requiring valid paired CPU and memory values.
+
+Refer to the [dataset section](https://doris0617-glitch.github.io/cindy.github.io/dataset.html) for the schema, preprocessing details, quality checks, and sample records.
+
+## 4. Methodology
+
+| Task | Analysis | Main outputs |
+| --- | --- | --- |
+| Task 1 — Dataset exploration | Schema inspection, preprocessing and data-quality assessment | Dataset profile, field definitions and sample records |
+| Task 2 — CPU utilization | Distribution, time-series and machine-level comparisons | CPU histogram, time series, per-machine mean histogram and boxplot |
+| Task 3 — Memory utilization | Memory distribution, CPU–memory correlation and mismatch analysis | Memory histogram, scatter plot and correlation statistics |
+| Task 4 — Resource imbalance | Utilization categories, heatmap and temporal category transitions | Heatmap, category proportions and transition matrix |
+
+The report's Task 4 utilization thresholds are:
+
+| Category | Utilization |
+| --- | --- |
+| Low | Below 20% |
+| Medium | 20% to below 40% |
+| High | 40% or above |
+
+Task 3 uses separate mismatch thresholds (below 30% and at least 70%). These definitions must not be conflated with Task 4.
+
+## 5. Experimental Results
+
+- CPU utilization is examined at both observation and machine levels. Figure 3 summarizes the mean CPU utilization of all 1,310 machines.
+- Of 187,962 valid CPU–memory pairs, 614 (0.327%) exhibit low CPU and high memory utilization; no pairs exhibit high CPU and low memory under the Task 3 mismatch thresholds.
+- Of 185,982 valid consecutive same-machine observation pairs separated by exactly 300 seconds, 34,165 (18.37%) changed utilization category and 151,817 remained stable.
+- Figure 7 uses hourly machine averages, while the transition table uses individual consecutive observations. These are different units of analysis.
+
+See the [results and figures](https://doris0617-glitch.github.io/cindy.github.io/results.html) and [discussion](https://doris0617-glitch.github.io/cindy.github.io/discussion.html) for the complete charts, interpretations and limitations.
+
+### OS Interpretation and Limitations
+
+Resource-utilization differences can motivate investigation of workload allocation, scheduling and resource management. However, utilization alone does not measure application latency, establish causation, or prove that the OS or cluster scheduler is inefficient. The results describe the selected trace period and should not be generalized to all workloads without further evidence.
+
+## 6. Repository Structure
+
+```text
+cindy.github.io/
+├── index.html
+├── dataset.html
+├── methodology.html
+├── results.html
+├── discussion.html
+├── conclusion.html
+├── references.html
+├── analysis/
+│   └── analyze.py
+├── assets/
+├── requirements.txt
+└── README.md
 ```
-Member C now directly reads the shared CSV from repository root. For Member E original notebook, inspect the documented source path; the 300-second transition helper runs from root. A requires official raw files to reconstruct preprocessing.
 
-## Final human review still needed
-Verify the official dataset source/version, check analysis outputs on teammate systems, verify the recorded A–F names and student IDs, confirm accessible live URLs after deployment, and rehearse the 8–10 minute group talk. Do not claim every script was rerun unless the group actually reruns it.
+The HTML pages and assets contain the integrated technical report. The Python script provides a separate trace-based analysis workflow.
 
-## Group 8 — Project team and individual contributions
+## 7. Installation
+
+Clone the repository and install the dependencies using Python 3:
+
+```bash
+git clone https://github.com/doris0617-glitch/cindy.github.io.git
+cd cindy.github.io
+python -m pip install -r requirements.txt
+```
+
+The analysis uses Pandas, NumPy and Matplotlib.
+
+## 8. Reproducibility
+
+### Run the available analysis script
+
+1. Obtain the official, headerless `server_usage.csv` from the [Alibaba Cluster Trace 2017 repository](https://github.com/alibaba/clusterdata/tree/master/cluster-trace-v2017).
+2. Create a local `data/` directory and place the CSV in it.
+3. From the repository root, run:
+
+```bash
+python analysis/analyze.py --input data/server_usage.csv --output analysis_output --every 5 --seed 42
+```
+
+For a large source file, increase `--every` to keep the sample within the script's selected-record limit. To inspect all available options, run:
+
+```bash
+python analysis/analyze.py --help
+```
+
+The script exports utilization charts, a machine summary, category-transition counts, and analysis metadata to the chosen output directory.
+
+### Scope of reproducibility
+
+The available script uses seeded Bernoulli sampling and its own category conventions. Its default category cutoffs are 30% and 70%, with right-inclusive interval boundaries; its transition counts use consecutive sampled observations without enforcing an exact 300-second separation. It is **not** the exact pipeline that produced the team's published figures and Table 4.
+
+The normalized `data/cleaned_server_usage.csv` and individual member scripts/notebooks cited in the online report are not currently present in this repository. To reproduce the published numerical results exactly, the original team preprocessing and analysis files, input subset (or instructions to reconstruct it), and execution settings are required. The published figures and reported statistics are retained as documented results; the available script must not be presented as an exact reproduction of them.
+
+## 9. Group Members and Individual Contributions
 
 | Role | Member | Contribution |
 |---|---|---|
@@ -44,21 +137,9 @@ Verify the official dataset source/version, check analysis outputs on teammate s
 | E | 施昀圻 (1140456) | Resource Imbalance (Task 4); CPU utilization categories, resource-imbalance heatmaps and scheduling or allocation implications. |
 | F | 唐翊熏 (1131629) | Website & Report Integration; Responsive website development, figure and report integration, GitHub Pages preparation, presentation consolidation and supplementary 300-second category-transition analysis. |
 
-The contribution table appears on `references.html#contributions`; the landing page lists the six members. Member F consolidated the site, report, figures and supplemental 300-second resource-transition table.
+## 10. References
 
-
-## V16 audit corrections (2026-11-29)
-- Rebuilt data-URI image embeds from the corresponding unchanged PNG/JPG assets: 3 Dataset screenshots + 8 Results charts. V15 accidentally corrupted some embeds while adding student IDs.
-- Member C's script now reads `data/cleaned_server_usage.csv` from the project root; Member E's notebook reads the same CSV when run from the project root.
-- Run `python -B analysis/member_c/scripts/cpu_analysis.py` from the repository root; generated charts are under `analysis/member_c/outputs/member_C`.
-- Member E original chart files and member handoff PNG assets remain unchanged. Online deployment, fully reproducing all notebooks, and group rehearsal still require checking.
-
-
-## V17 report consistency update (2026-11-30)
-- Website Figure 3 now uses all 1,310 per-machine CPU means: histogram **and** boxplot, with source in `analysis/member_c/outputs/member_C/cpu_machine_summary.csv` and integration notes under `analysis/member_f/README.md`. It no longer repeats Figure 2's three selected machines. Source-generated Figure 1 and Figure 2 are preserved.
-- Task 3 Results includes 614 (0.327%) low-CPU/high-memory and 0 (0.000%) high-CPU/low-memory pairs (n=187,962; mismatch thresholds <30% and ≥70%).
-- Task 4 heatmap caption explicitly distinguishes sorted row position from machine ID/ranking. Task 4 category chart documents hourly machine averages and <20%, 20–<40%, ≥40% group cutoffs; separate Table 4 uses exactly 300s observation pairs.
-- Added OS implications evidence / OS connection / non-claim table in Discussion; 18.37% transition result remains explicitly included in Conclusion.
-- Added an explicit Group F website and reproducibility takeaway at Conclusion. Updated C reproduction instructions.
-- All 8 Results images and 3 Dataset evidence screenshots embed the exact underlying PNG/JPG bytes. Original C and E supplied PNGs remain unchanged (Figure 3 is a *new integration plot*, with prior integration plot archived).
-- This website package can be uploaded to GitHub Pages; publication on the live URL remains a manual separate step.
+- [Alibaba ClusterData — official repository](https://github.com/alibaba/clusterdata)
+- [Alibaba Cluster Trace 2017 — documentation](https://github.com/alibaba/clusterdata/blob/master/cluster-trace-v2017/trace_201708.md)
+- [Alibaba Cluster Trace 2017 — schema](https://github.com/alibaba/clusterdata/blob/master/cluster-trace-v2017/schema.csv)
+- [Group 8 — online technical report](https://doris0617-glitch.github.io/cindy.github.io/index.html)
